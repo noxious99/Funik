@@ -45,7 +45,7 @@ const Navbar: React.FC = () => {
                 className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'max-w-[9rem] gap-2 px-2')}
                 aria-label='Your profile'
               >
-                <span className='grid size-6 shrink-0 place-items-center rounded-md bg-gradient-to-br from-primary to-secondary text-xs font-black uppercase'>
+                <span className='grid size-6 shrink-0 place-items-center rounded-md bg-gradient-to-br from-primary to-player-o text-xs font-black text-primary-foreground uppercase'>
                   {user.username[0]}
                 </span>
                 <span className='hidden truncate sm:inline'>{user.username}</span>
