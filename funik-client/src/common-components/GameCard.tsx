@@ -1,15 +1,18 @@
 import React from 'react'
 import tictactoe_thumb from "../assets/tictactoe_thumb.png"
 import battleship_thumb from "../assets/battleship_thumb.png"
+import paddle_thumb from "../assets/paddle_thumb.svg"
 import { Link } from 'react-router-dom'
 import { buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { GAME_KEYS } from '@/utils/const'
 import { IoGameControllerOutline } from 'react-icons/io5'
 
-const gameThumbMap: Record<string, string> = {
-    [GAME_KEYS.TIC_TAC_TOE]: tictactoe_thumb,
-    [GAME_KEYS.BATTLESHIP]: battleship_thumb,
+// The thumbnails are drawn in neon pink / violet; hue-rotate shifts them onto the Sonar palette.
+const gameThumbMap: Record<string, { src: string, filter: string }> = {
+    [GAME_KEYS.TIC_TAC_TOE]: { src: tictactoe_thumb, filter: 'hue-rotate(80deg) saturate(1.2)' },
+    [GAME_KEYS.BATTLESHIP]: { src: battleship_thumb, filter: 'hue-rotate(-85deg)' },
+    [GAME_KEYS.PADDLE_CLASH]: { src: paddle_thumb, filter: 'none' },
 }
 
 type GameCardProps = {
@@ -35,8 +38,9 @@ const GameCard: React.FC<GameCardProps> = ({ gameTitle, gameKey, isDisabled, tag
             <div className='relative grid aspect-[16/10] place-items-center overflow-hidden bg-gradient-to-br from-accent/40 via-card to-secondary/30'>
                 {thumb ? (
                     <img
-                        src={thumb}
+                        src={thumb.src}
                         alt=""
+                        style={{ filter: thumb.filter }}
                         className={cn("h-3/4 w-auto object-contain transition duration-300", playable && "group-hover:scale-105")}
                     />
                 ) : (

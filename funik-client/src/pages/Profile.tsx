@@ -7,13 +7,14 @@ import { cn } from '@/lib/utils';
 import { buttonVariants } from '@/components/ui/button';
 import StatusPanel from '@/common-components/StatusPanel';
 import NotFound from './NotFound';
-import { GAME_MODE_INFO, type GameMode } from '@/features/tic_tac_toe/types';
+import { GAME_MODE_INFO } from '@/features/tic_tac_toe/types';
+import { PADDLE_MODE_INFO } from '@/features/paddle/types';
 import { MATCH_GAME_NAMES } from '@/utils/const';
 
 type MatchSummary = {
     id: string
     game: string
-    mode: GameMode
+    mode: string
     symbol: 'X' | 'O' | null
     opponent: string
     outcome: 'win' | 'loss' | 'draw'
@@ -29,6 +30,12 @@ const OUTCOME_STYLES: Record<MatchSummary['outcome'], { label: string, className
     win: { label: 'Win', className: 'bg-success/15 text-success' },
     loss: { label: 'Loss', className: 'bg-error/15 text-error' },
     draw: { label: 'Draw', className: 'bg-muted text-muted-foreground' },
+};
+
+/** Game-specific mode name for a match, if the game has modes. */
+const modeLabel = (match: MatchSummary): string | null => {
+    const modes: Record<string, Record<string, { label: string }>> = { tic_tac_toe: GAME_MODE_INFO, paddle_clash: PADDLE_MODE_INFO };
+    return modes[match.game]?.[match.mode]?.label ?? null;
 };
 
 const dateFormatter = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
@@ -62,7 +69,7 @@ const Profile: React.FC = () => {
     return (
         <div className='mx-auto flex w-full max-w-2xl flex-col gap-6'>
             <header className='flex items-center gap-4'>
-                <span className='grid size-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-primary to-secondary font-display text-2xl font-black uppercase shadow-[0_0_24px_-6px_var(--primary)] sm:size-16'>
+                <span className='grid size-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-primary to-player-o font-display text-2xl font-black text-primary-foreground uppercase shadow-[0_0_24px_-6px_var(--primary)] sm:size-16'>
                     {user.username[0]}
                 </span>
                 <div className='min-w-0'>
@@ -112,7 +119,7 @@ const Profile: React.FC = () => {
                                         </p>
                                         <p className='text-xs text-muted-foreground'>
                                             {MATCH_GAME_NAMES[match.game] ?? match.game}
-                                            {match.game === 'tic_tac_toe' && ` · ${GAME_MODE_INFO[match.mode]?.label ?? match.mode}`}
+                                            {modeLabel(match) && ` · ${modeLabel(match)}`}
                                             {match.symbol && (
                                                 <> · as <span className={cn('font-bold', match.symbol === 'X' ? 'text-player-x' : 'text-player-o')}>{match.symbol}</span></>
                                             )}
