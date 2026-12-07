@@ -7,7 +7,7 @@ export type BattleshipView = {
     phase: BattleshipPhase
     ranked: boolean
     you: number
-    players: { username: string | null, userId: string | null, ready: boolean }[]
+    players: { username: string | null, userId: string | null, ready: boolean, isAi: boolean }[]
     turn: number
     winner: number | null
     scores: [number, number]

@@ -13,8 +13,8 @@ const matchPlayerSchema = new Schema(
 
 const matchSchema = new Schema(
   {
-    game: { type: String, required: true, enum: ["tic_tac_toe", "battleship"] },
-    mode: { type: String, required: true, enum: ["classic", "vanishing"] },
+    game: { type: String, required: true, enum: ["tic_tac_toe", "battleship", "paddle_clash"] },
+    mode: { type: String, required: true, enum: ["classic", "vanishing", "score", "time"] },
     players: { type: [matchPlayerSchema], required: true },
     /** Null for a draw. */
     winner: { type: Schema.Types.ObjectId, ref: "User", default: null },

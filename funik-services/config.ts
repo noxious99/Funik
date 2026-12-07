@@ -19,6 +19,16 @@ export const config = {
   mongoUri,
   jwtSecret,
   jwtExpiresIn: "7d",
+  /**
+   * LLM providers for the AI opponent's taunts (moves are always played by the built-in AI).
+   * Tried in order: Groq, then Gemini, then built-in lines. Any can be left empty.
+   */
+  groqApiKey: process.env.GROQ_API_KEY?.trim() || "",
+  groqModel: process.env.GROQ_MODEL?.trim() || "qwen/qwen3.8-27b",
+  geminiApiKey: process.env.GEMINI_API_KEY?.trim() || "",
+  geminiModel: process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite",
+  /** Hard ceiling on LLM requests per UTC day, kept under Groq's free-tier limit (1,000/day). */
+  aiDailyLlmCalls: Number(process.env.AI_DAILY_LLM_CALLS) || 900,
   /** Accounts, stats and the leaderboard need a database; without one the server runs guest-only. */
   authEnabled: Boolean(mongoUri),
 };

@@ -6,7 +6,7 @@ import type { RoomState } from "../sockets/gameManager/tictactoe_manager.js";
 const SYMBOLS = ["X", "O"] as const;
 
 type MatchInput = {
-  game: "tic_tac_toe" | "battleship";
+  game: "tic_tac_toe" | "battleship" | "paddle_clash";
   mode: string;
   players: { userId: string; username: string; symbol?: "X" | "O" }[];
   /** Index into `players`, or null for a draw. */

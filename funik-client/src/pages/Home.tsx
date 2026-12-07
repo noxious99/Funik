@@ -1,5 +1,6 @@
 import React from 'react'
 import GameCard from '../common-components/GameCard'
+import HomeBackdrop from '../common-components/HomeBackdrop'
 import { GAME_KEYS } from '@/utils/const'
 import { Link } from 'react-router-dom'
 import { buttonVariants } from '@/components/ui/button'
@@ -11,6 +12,7 @@ const Home: React.FC = () => {
 
   return (
     <div className='flex flex-col items-center gap-10 sm:gap-14'>
+      <HomeBackdrop />
       <section className='flex max-w-2xl flex-col items-center gap-4 text-center'>
         <span className='rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-xs font-medium tracking-wide text-primary'>
           Real-time multiplayer · No sign-up
@@ -48,9 +50,10 @@ const Home: React.FC = () => {
           isDisabled={false}
         />
         <GameCard
-          gameTitle="More Games"
-          tagLine="Something new is being cooked up. Check back soon."
-          isDisabled={true}
+          gameTitle="Paddle Clash"
+          gameKey={GAME_KEYS.PADDLE_CLASH}
+          tagLine="Real-time paddle duel. Race to 7 points or beat the clock in a 2-minute match."
+          isDisabled={false}
         />
       </section>
     </div>

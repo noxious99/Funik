@@ -7,6 +7,7 @@ import { GAME_KEYS } from '@/utils/const'
 import { IoReloadCircleOutline, IoExitOutline } from "react-icons/io5";
 import InviteButton from '@/common-components/InviteButton'
 import CasualNotice from '@/common-components/CasualNotice'
+import AiTaunt from '@/common-components/AiTaunt'
 import Mark from './Mark'
 import ModeSelector from './ModeSelector'
 import { GAME_MODE_INFO, VANISHING_MAX_MARKS, type GameMode, type RoomState } from './types'
@@ -51,10 +52,12 @@ type TicTacToeProps = {
     roomId: string
     /** Mode to create the room with if it doesn't exist yet. */
     initialMode: GameMode
+    /** Creates the room with an AI opponent. */
+    vsAi: boolean
     onLeave: () => void
 }
 
-const TicTacToe: React.FC<TicTacToeProps> = ({ roomId, initialMode, onLeave }) => {
+const TicTacToe: React.FC<TicTacToeProps> = ({ roomId, initialMode, vsAi, onLeave }) => {
     const connected = useSocketConnected()
     const [room, setRoom] = useState<RoomState | null>(null)
     const [roomFull, setRoomFull] = useState(false)
@@ -63,7 +66,7 @@ const TicTacToe: React.FC<TicTacToeProps> = ({ roomId, initialMode, onLeave }) =
         const handleRoomState = (state: RoomState) => setRoom(state)
         const handleRoomFull = () => setRoomFull(true)
         // Re-join after a reconnect, since the server drops us from the room on disconnect.
-        const joinRoom = () => socket.emit("join_game_one", roomId, initialMode)
+        const joinRoom = () => socket.emit("join_game_one", roomId, initialMode, vsAi ? "ai" : undefined)
 
         socket.on("room_state", handleRoomState)
         socket.on("room_full", handleRoomFull)
@@ -76,7 +79,7 @@ const TicTacToe: React.FC<TicTacToeProps> = ({ roomId, initialMode, onLeave }) =
             socket.off("connect", joinRoom)
             socket.emit("leave_game", roomId)
         }
-    }, [roomId, initialMode])
+    }, [roomId, initialMode, vsAi])
 
     if (roomFull) {
         return (
@@ -132,11 +135,11 @@ const TicTacToe: React.FC<TicTacToeProps> = ({ roomId, initialMode, onLeave }) =
     } else if (winner) {
         status = winner === mySymbol
             ? { text: "You win! 🏆", tone: 'win' }
-            : { text: "Opponent wins this round", tone: 'lose' }
+            : { text: `${opponent?.username ?? "Opponent"} wins this round`, tone: 'lose' }
     } else {
         status = isMyTurn
             ? { text: "Your turn", tone: 'primary' }
-            : { text: "Opponent is thinking…", tone: 'muted' }
+            : { text: `${opponent?.username ?? 'Opponent'} is thinking…`, tone: 'muted' }
     }
 
     return (
@@ -154,7 +157,7 @@ const TicTacToe: React.FC<TicTacToeProps> = ({ roomId, initialMode, onLeave }) =
                     </p>
                     <p className='truncate font-display text-xl font-bold tracking-widest'>{roomId}</p>
                 </div>
-                <InviteButton gameKey={GAME_KEYS.TIC_TAC_TOE} gameTitle='Tic-Tac-Toe' roomId={roomId} />
+                {!opponent?.isAi && <InviteButton gameKey={GAME_KEYS.TIC_TAC_TOE} gameTitle='Tic-Tac-Toe' roomId={roomId} />}
             </div>
 
             {/* Scoreboard */}
@@ -194,7 +197,14 @@ const TicTacToe: React.FC<TicTacToeProps> = ({ roomId, initialMode, onLeave }) =
                 {status.text}
             </p>
 
-            {!waitingForOpponent && !ranked && <CasualNotice opponentUserId={opponent?.userId} />}
+            {opponent?.isAi ? (
+                <>
+                    <p className='text-center text-xs text-muted-foreground'>Practice match against {opponent.username}. It doesn't count toward stats.</p>
+                    <AiTaunt roomId={roomId} name={opponent.username ?? 'AI'} />
+                </>
+            ) : (
+                !waitingForOpponent && !ranked && <CasualNotice opponentUserId={opponent?.userId} />
+            )}
 
             {/* Board */}
             <div className='grid aspect-square w-full grid-cols-3 gap-2 rounded-3xl border bg-card/50 p-2 sm:gap-3 sm:p-3'>

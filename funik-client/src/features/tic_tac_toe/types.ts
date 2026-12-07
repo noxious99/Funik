@@ -6,6 +6,7 @@ export type RoomPlayer = {
     id: string;
     userId: string | null;
     username: string | null;
+    isAi: boolean;
 }
 
 export type RoomState = {

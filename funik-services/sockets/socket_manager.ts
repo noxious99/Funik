@@ -1,6 +1,7 @@
 import { Server, Socket } from "socket.io";
 import ticTacToeSocket from "./tictactoe_socket.js";
 import battleshipSocket from "./battleship_socket.js";
+import paddleSocket from "./paddle_socket.js";
 import { verifyToken } from "../auth/jwt.js";
 
 
@@ -16,6 +17,7 @@ export default function registerSockets(io: Server) {
 
     ticTacToeSocket(io, socket);
     battleshipSocket(io, socket);
+    paddleSocket(io, socket);
 
     socket.on("disconnect", () => {
       console.log("User disconnected:", socket.id);

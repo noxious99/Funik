@@ -6,6 +6,7 @@ import { useSocketConnected } from '@/hooks/useSocketConnected'
 import { GAME_KEYS } from '@/utils/const'
 import InviteButton from '@/common-components/InviteButton'
 import CasualNotice from '@/common-components/CasualNotice'
+import AiTaunt from '@/common-components/AiTaunt'
 import { IoExitOutline, IoReloadCircleOutline, IoCheckmarkCircle, IoCreateOutline } from 'react-icons/io5'
 import PlacementBoard from './PlacementBoard'
 import BattleGrid from './BattleGrid'
@@ -70,10 +71,12 @@ const FleetTracker: React.FC<{ title: string, fleet: PlacedShip[] | null, shots:
 
 type BattleshipProps = {
     roomId: string
+    /** Creates the room with an AI opponent. */
+    vsAi: boolean
     onLeave: () => void
 }
 
-const Battleship: React.FC<BattleshipProps> = ({ roomId, onLeave }) => {
+const Battleship: React.FC<BattleshipProps> = ({ roomId, vsAi, onLeave }) => {
     const connected = useSocketConnected()
     const [view, setView] = useState<BattleshipView | null>(null)
     const [roomFull, setRoomFull] = useState(false)
@@ -93,7 +96,7 @@ const Battleship: React.FC<BattleshipProps> = ({ roomId, onLeave }) => {
         const handleRoomFull = () => setRoomFull(true)
         const handleError = (message: string) => setError(message)
         // Re-join after a reconnect, since the server drops us from the room on disconnect.
-        const joinRoom = () => socket.emit('bs_join', roomId)
+        const joinRoom = () => socket.emit('bs_join', roomId, vsAi ? 'ai' : undefined)
 
         socket.on('bs_state', handleState)
         socket.on('bs_room_full', handleRoomFull)
@@ -108,7 +111,7 @@ const Battleship: React.FC<BattleshipProps> = ({ roomId, onLeave }) => {
             socket.off('connect', joinRoom)
             socket.emit('bs_leave', roomId)
         }
-    }, [roomId])
+    }, [roomId, vsAi])
 
     if (roomFull) {
         return (
@@ -187,7 +190,7 @@ const Battleship: React.FC<BattleshipProps> = ({ roomId, onLeave }) => {
     } else {
         status = isMyTurn
             ? { text: 'Your turn: fire at enemy waters', tone: 'primary' }
-            : { text: 'Enemy is aiming…', tone: 'muted' }
+            : { text: `${enemy?.username ?? 'Enemy'} is aiming…`, tone: 'muted' }
     }
 
     const cardDetail = (ready: boolean, mine: boolean) => {
@@ -213,7 +216,7 @@ const Battleship: React.FC<BattleshipProps> = ({ roomId, onLeave }) => {
                     </p>
                     <p className='truncate font-display text-xl font-bold tracking-widest'>{roomId}</p>
                 </div>
-                <InviteButton gameKey={GAME_KEYS.BATTLESHIP} gameTitle='Battle Ship' roomId={roomId} />
+                {!enemy?.isAi && <InviteButton gameKey={GAME_KEYS.BATTLESHIP} gameTitle='Battle Ship' roomId={roomId} />}
             </div>
 
             <div className='grid grid-cols-2 gap-2'>
@@ -250,7 +253,14 @@ const Battleship: React.FC<BattleshipProps> = ({ roomId, onLeave }) => {
                 {lastEvent && <p aria-live='polite' className='text-center text-xs text-muted-foreground'>{lastEvent}</p>}
             </div>
 
-            {!waitingForOpponent && view && !view.ranked && <CasualNotice opponentUserId={enemy?.userId} />}
+            {enemy?.isAi ? (
+                <>
+                    <p className='text-center text-xs text-muted-foreground'>Practice match against {enemy.username}. It doesn't count toward stats.</p>
+                    <AiTaunt roomId={roomId} name={enemy.username ?? 'AI'} />
+                </>
+            ) : (
+                !waitingForOpponent && view && !view.ranked && <CasualNotice opponentUserId={enemy?.userId} />
+            )}
             {error && <p role='alert' className='rounded-md bg-error/15 px-3 py-2 text-center text-sm text-error'>{error}</p>}
         </>
     )

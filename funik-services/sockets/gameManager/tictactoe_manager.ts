@@ -145,7 +145,8 @@ class TicTacToeGameManager {
 
         room.players.splice(playerIndex, 1);
         room.ranked = false;
-        if (room.players.length === 0) {
+        // An AI never stays in a room on its own.
+        if (room.players.every((p) => p.isAi)) {
             delete this.rooms[roomId];
             return null;
         }

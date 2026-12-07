@@ -6,6 +6,7 @@ import { config } from "./config.js";
 import { connectDatabase } from "./db/connect.js";
 import registerSockets from "./sockets/socket_manager.js";
 import authRoutes from "./routes/auth_routes.js";
+import { isLlmEnabled, llmUsageToday } from "./ai/llm.js";
 import userRoutes from "./routes/user_routes.js";
 
 const app = express();
@@ -15,7 +16,8 @@ app.use(cors({ origin: config.corsOrigin }));
 app.use(express.json({ limit: "10kb" }));
 
 app.get("/health", (_req, res) => {
-  res.json({ status: "ok", accounts: config.authEnabled });
+  const { calls, limit } = llmUsageToday();
+  res.json({ status: "ok", accounts: config.authEnabled, aiTaunts: { llm: isLlmEnabled(), callsToday: calls, dailyLimit: limit } });
 });
 
 app.use("/api/auth", authRoutes);
