@@ -33,7 +33,7 @@ export type BattleshipView = {
     ranked: boolean;
     /** Index of the viewer in `players`. */
     you: number;
-    players: { username: string | null; userId: string | null; ready: boolean }[];
+    players: { username: string | null; userId: string | null; ready: boolean; isAi: boolean }[];
     turn: number;
     winner: number | null;
     scores: [number, number];
@@ -151,7 +151,8 @@ class BattleshipGameManager {
         if (!room || !found) return room ?? null;
 
         room.players.splice(found.index, 1);
-        if (room.players.length === 0) {
+        // An AI never stays in a room on its own.
+        if (room.players.every((p) => p.isAi)) {
             delete this.rooms[roomId];
             return null;
         }
@@ -176,7 +177,7 @@ class BattleshipGameManager {
         return affected;
     }
 
-    getRoom(roomId: string): BattleshipRoom | null {
+    getRoom(roomId: string): Readonly<BattleshipRoom> | null {
         return this.rooms[roomId] ?? null;
     }
 
@@ -196,7 +197,7 @@ class BattleshipGameManager {
             phase: room.phase,
             ranked: room.ranked,
             you: found.index,
-            players: room.players.map((p) => ({ username: p.username, userId: p.userId, ready: Boolean(p.fleet) })),
+            players: room.players.map((p) => ({ username: p.username, userId: p.userId, ready: Boolean(p.fleet), isAi: p.isAi })),
             turn: room.turn,
             winner: room.winner,
             scores: room.scores,

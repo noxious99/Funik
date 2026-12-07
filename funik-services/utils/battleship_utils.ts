@@ -67,3 +67,27 @@ export const findShipAt = (fleet: PlacedShip[], row: number, col: number): Place
 
 export const isShipSunk = (ship: PlacedShip, shots: Shot[]): boolean =>
   shipCells(ship).every(([r, c]) => shots.some((s) => s.hit && s.row === r && s.col === c));
+
+/** A random valid layout for the whole fleet. */
+export const randomFleet = (): PlacedShip[] => {
+  const fleet: PlacedShip[] = [];
+  const occupied = new Set<string>();
+  for (const { id } of FLEET) {
+    for (;;) {
+      const orientation: Orientation = Math.random() < 0.5 ? "h" : "v";
+      const ship: PlacedShip = {
+        id,
+        orientation,
+        row: Math.floor(Math.random() * BOARD_SIZE),
+        col: Math.floor(Math.random() * BOARD_SIZE),
+      };
+      const cells = shipCells(ship);
+      if (cells.every(([r, c]) => r < BOARD_SIZE && c < BOARD_SIZE && !occupied.has(`${r},${c}`))) {
+        cells.forEach(([r, c]) => occupied.add(`${r},${c}`));
+        fleet.push(ship);
+        break;
+      }
+    }
+  }
+  return fleet;
+};
